@@ -1,0 +1,494 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>四大组件 | Saoirse's Blog</title><meta name="author" content="Saoirse"><meta name="copyright" content="Saoirse"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="为什么要学习Android四大组件呢？由于刚开始学习Android逆向严谨些我只敢用猜测一词，答案应该是：四大组件组成了一个完整的APP，且在之后学习逆向分析apk文件的核心板块。Android四大基本组件分别是Activity，Service服务,Content Provider内容提供者，BroadcastReceiver广播接收器。本篇文章内容基于公开题目附件apk文件学习分析。 Activ">
+<meta property="og:type" content="article">
+<meta property="og:title" content="四大组件">
+<meta property="og:url" content="https://saoirse.github.io/2026/12/02/%E5%9B%9B%E5%A4%A7%E7%BB%84%E4%BB%B6/index.html">
+<meta property="og:site_name" content="Saoirse&#39;s Blog">
+<meta property="og:description" content="为什么要学习Android四大组件呢？由于刚开始学习Android逆向严谨些我只敢用猜测一词，答案应该是：四大组件组成了一个完整的APP，且在之后学习逆向分析apk文件的核心板块。Android四大基本组件分别是Activity，Service服务,Content Provider内容提供者，BroadcastReceiver广播接收器。本篇文章内容基于公开题目附件apk文件学习分析。 Activ">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://saoirse.github.io/img/96_92.jpg">
+<meta property="article:published_time" content="2026-12-02T13:21:32.000Z">
+<meta property="article:modified_time" content="2026-12-02T13:22:23.013Z">
+<meta property="article:author" content="Saoirse">
+<meta property="article:tag" content="Android">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://saoirse.github.io/img/96_92.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "四大组件",
+  "url": "https://saoirse.github.io/2026/12/02/%E5%9B%9B%E5%A4%A7%E7%BB%84%E4%BB%B6/",
+  "image": "https://saoirse.github.io/img/96_92.jpg",
+  "datePublished": "2026-12-02T13:21:32.000Z",
+  "dateModified": "2026-12-02T13:22:23.013Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Saoirse",
+      "url": "https://github.com/SAoIirse/SAoIirse.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://saoirse.github.io/2026/12/02/%E5%9B%9B%E5%A4%A7%E7%BB%84%E4%BB%B6/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.5.4"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.1.0/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const isNight = hour <= 8 || hour >= 23
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', () => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: true
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '四大组件',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 8.1.2"></head><body><div class="bg-animation" id="web_bg" style="background-image: url(/img/new_background.png);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/tou.jpg" onerror="this.onerror=null;this.src='/img/flink.jpg'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">33</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">5</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">7</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/img/2.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="/img/logo.jpg" alt="Logo"><span class="site-name">Saoirse's Blog</span></a><a class="nav-page-title" href="/"><span class="site-name">四大组件</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">四大组件</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-02T13:21:32.000Z" title="发表于 2026-12-02 21:21:32">2026-12-02</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-02T13:22:23.013Z" title="更新于 2026-12-02 21:22:23">2026-12-02</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/Android/">Android</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p><font style="color:rgb(35, 35, 35);">为什么要学习Android四大组件呢？由于刚开始学习Android逆向严谨些我只敢用猜测一词，答案应该是：四大组件组成了一个完整的APP，且在之后学习逆向分析apk文件的核心板块。Android四大基本组件分别是Activity，Service服务,Content Provider内容提供者，BroadcastReceiver广播接收器。本篇文章内容基于公开题目附件apk文件学习分析。</font></p>
+<h2 id="Activity"><a href="#Activity" class="headerlink" title="Activity"></a><font style="color:rgb(35, 35, 35);">Activity</font></h2><p>Activity是Android应用中负责用户界面交互的核心组件，是我们能够通过用户端直接接触到的<font style="color:rgb(15, 17, 21);">主要且直接面向用户的界面</font>组件，<font style="color:rgb(15, 17, 21);">每个有启动界面的普通应用至少有一个 Activity</font>，作为应用的启动点。</p>
+<p><strong>生命周期：</strong></p>
+<p><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;onCreate()&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);"> → </font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;onStart()&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);"> → </font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;onResume()&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);"> → </font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;onPause()&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);"> → </font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;onStop()&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);"> → </font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;onDestroy()&lt;/font&gt;</code></p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">onCreate()： 在Activity第一次创建时调用</span><br><span class="line">onStart():在Activity可见但是没有焦点时调用</span><br><span class="line">onResume():在Activity可见并且有焦点时调用</span><br><span class="line">onPause()：这个方法会在准备启动或者恢复另一个Activity时调用，我们通常在该方法中释放消耗CPU的资源或者保存数据，但在该方法内不能做耗时操作，否则影响另一个另一个Activity的启动或恢复。</span><br><span class="line">onStop()：在Activity不可见时调用，它和onPause主要区别就是：onPause在失去焦点时会调用但是依然可见，而onStop是完全不可见。</span><br><span class="line">onDestory()：在Activity被销毁前调用</span><br><span class="line">onRestart()：在Activity由不在栈顶到再次回到栈顶并且可见时调用。</span><br><span class="line"></span><br><span class="line">我们可以将活动分为<span class="number">3</span>中生存期：</span><br><span class="line">	（<span class="number">1</span>）完整生存期：活动在onCreate()和onDestroy()方法之间所经历的，从开始初始化到完成释放内存</span><br><span class="line">	（<span class="number">2</span>）可见生存期：活动在onStart()和onStop()方法之间所经历的，主要包括资源的加载和资源的释放</span><br><span class="line">	（<span class="number">3</span>）前台生存期：活动在onResume()方法和onPause()方法之间所经历的，主要是Activity的运行</span><br></pre></td></tr></table></figure>
+
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/63043502/1792046393990-9d2d13e9-9444-4b1d-ab74-95eea31753de.png"></p>
+<ul>
+<li>通常一个Activity就是一页单独的屏幕，显示一些控件同时也能够监听并且处理用户事件并做出响应。</li>
+<li>通过Intent启动，可以带参数也可以带有返回值，也可以通过Intent在不同的Activity之间跳转。</li>
+</ul>
+<figure class="highlight tsx"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="title class_">Android</span> 中组件之间进行通信、跳转、传参的核心对象。</span><br><span class="line"></span><br><span class="line"><span class="title class_">Intent</span> 的两大类型：</span><br><span class="line">显式 <span class="title class_">Intent</span>（<span class="title class_">Explicit</span>）：明确启动的目标组件信息</span><br><span class="line"><span class="title class_">Intent</span> intent = <span class="keyword">new</span> <span class="title class_">Intent</span>(<span class="title class_">MainActivity</span>.<span class="property">this</span>, <span class="title class_">DetailActivity</span>.<span class="property">class</span>);</span><br><span class="line">intent.<span class="title function_">putExtra</span>(<span class="string">&quot;id&quot;</span>, <span class="number">1001</span>);</span><br><span class="line"><span class="title function_">startActivity</span>(intent);</span><br><span class="line"></span><br><span class="line">隐式 <span class="title class_">Intent</span>（<span class="title class_">Implicit</span>）：只描述动作+数据，交给系统去匹配处理事件的组件</span><br><span class="line"><span class="title class_">Intent</span> intent = <span class="keyword">new</span> <span class="title class_">Intent</span>(<span class="title class_">Intent</span>.<span class="property">ACTION_VIEW</span>);</span><br><span class="line">intent.<span class="title function_">setData</span>(<span class="title class_">Uri</span>.<span class="title function_">parse</span>(<span class="string">&quot;https://www.example.com&quot;</span>));</span><br><span class="line"><span class="title function_">startActivity</span>(intent);</span><br></pre></td></tr></table></figure>
+
+<h3 id="Activity启动原理："><a href="#Activity启动原理：" class="headerlink" title="Activity启动原理："></a>Activity启动原理：</h3><!-- 这是一张图片，ocr 内容为： -->
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/63043502/1792047509051-4db80156-2397-44f7-a838-caca9e1464a6.png"></p>
+<h3 id="Activity启动模式和任务栈："><a href="#Activity启动模式和任务栈：" class="headerlink" title="Activity启动模式和任务栈："></a>Activity启动模式和任务栈：</h3><p>任务栈Task，是<font style="color:rgb(34, 34, 38);">一种用来放置Activity实例的容器，他是以栈的形式进行盛放，也就是所谓的先进后出，主要有2个</font><font style="color:rgb(78, 161, 219) !important;">基本操作</font><font style="color:rgb(34, 34, 38);">：压栈和出栈，其所存放的Activity是不支持重新排序的，只能根据压栈和出栈操作更改Activity的顺序。</font></p>
+<p><font style="color:rgb(34, 34, 38);">启动一个APP的时候，系统会默认为其创建一个Task放置根Activity，新启动一个Activity就会被压栈到已有的Task中，回退时就是出栈。</font></p>
+<p><strong>standard模式：默认模式每次启动新建实例压栈。以这种方式启动的Acitivity被跨进程调用，旧版本新启动的Acitivity实例会放入发送Intent的Task的栈的顶部；而更新后新启动的Acitivity会放入刚创建的Task。【其实就是旧版应用之间的组件调用，入栈关系混乱都塞到一个任务栈中；新版理顺了应用相互调用组件的关系】</strong></p>
+<hr>
+<p><strong><font style="color:rgb(34, 34, 38);">singleTop：栈顶复用模式，若开启的Activity在Task顶部已经存在，就不会再创建新的实例。而是</font>****<font style="color:rgb(34, 34, 38);">调用 onNewIntent() 方法，避免栈顶的activity被重复的创建。</font></strong></p>
+<p><strong><font style="color:rgb(34, 34, 38);"></font></strong></p>
+<p><strong>singleTask：栈内复用模式，activity只会在任务栈里面存在一个实例。如果要激活的activity，在任务栈里面已经存在，就不会创建新的activity，而是复用这个已经存在的activity，调用 onNewIntent() 方法，并且清空这个activity任务栈上面所有的activity。</strong></p>
+<h3 id="分析："><a href="#分析：" class="headerlink" title="分析："></a>分析：</h3><p>由于在APK文件中<activity>是对Activity声明的标签，找到对应标签并在标签声明内容中找到同在一个 <intent-filter> 里的<code>MAIN</code> + <code>LAUNCHER</code> 启动入口的标志,<font style="color:rgb(15, 17, 21);">就可能是 App 的启动入口。当然也有可能一个APP有很多入口，因此寻找入口时以Application的onCreate()为判断优先级，上述</font><activity>次之。Activity在<font style="color:rgb(15, 17, 21);">AndroidManifest.xml的声明如下示例：</font></p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/63043502/1790923953674-c8b67e35-6cdb-4daf-bfd3-dffe64821164.png"></p>
+<ul>
+<li><strong><font style="color:rgb(15, 17, 21);">关键逻辑</font></strong><font style="color:rgb(15, 17, 21);">：</font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;onCreate()&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);"> </font><font style="color:rgb(15, 17, 21);">是初始化代码集中地，逆向时优先看这里（如</font><font style="color:rgb(15, 17, 21);"> </font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;setContentView&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);">、初始化 SDK、加载 so）。</font></li>
+<li><strong><font style="color:rgb(15, 17, 21);">跳转分析</font></strong><font style="color:rgb(15, 17, 21);">：搜</font><font style="color:rgb(15, 17, 21);"> </font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;startActivity&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);">、</font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;startActivityForResult&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);">，理清页面跳转逻辑。</font></li>
+<li><strong><font style="color:rgb(15, 17, 21);">暴露的 Activity</font></strong><font style="color:rgb(15, 17, 21);">：如果</font><font style="color:rgb(15, 17, 21);"> </font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;android:exported=&quot;true&quot;&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);"> </font><font style="color:rgb(15, 17, 21);">且没有权限保护，可能被外部应用调用，是</font><strong><font style="color:rgb(15, 17, 21);">组件暴露漏洞</font></strong><font style="color:rgb(15, 17, 21);">的常见来源。</font></li>
+<li><strong><font style="color:rgb(15, 17, 21);">动态加载</font></strong><font style="color:rgb(15, 17, 21);">：很多加固&#x2F;插件化框架会动态加载 Activity，需关注 </font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;ClassLoader&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);">、</font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;AssetManager&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);"> 相关调用</font></li>
+</ul>
+<h2 id="Service"><a href="#Service" class="headerlink" title="Service"></a>Service</h2><p>在安卓逆向中Service是四大组件里最“隐蔽”但也最重要的一个。它没有界面，在后台运行，很多核心逻辑都藏在这里,其实就是我们所说的后台运行。Service 默认运行在主线程，所以耗时操作必须开子线程，否则会 ANR。默认与 App 同进程，但可以通过 <code>android:process</code> 指定独立进程。</p>
+<figure class="highlight markdown"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ANR（Application not responding)应用无响应</span><br></pre></td></tr></table></figure>
+
+<p><strong><font style="color:rgb(15, 17, 21);">启动式service:</font></strong></p>
+<p><code>&lt;font style=&quot;color:rgb(15, 17, 21);&quot;&gt;onCreate()&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);"> → </font><code>&lt;font style=&quot;color:rgb(15, 17, 21);&quot;&gt;onStartCommand()&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);"> → </font><code>&lt;font style=&quot;color:rgb(15, 17, 21);&quot;&gt;（运行中）&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);">→ </font><code>&lt;font style=&quot;color:rgb(15, 17, 21);&quot;&gt;onDestroy()&lt;/font&gt;</code></p>
+<ul>
+<li><strong><font style="color:rgb(15, 17, 21);">启动</font></strong><font style="color:rgb(15, 17, 21);">：</font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;startService(intent)&lt;/font&gt;</code></li>
+<li><strong><font style="color:rgb(15, 17, 21);">停止</font></strong><font style="color:rgb(15, 17, 21);">：</font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;stopService(intent)&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);"> 或 </font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;stopSelf()&lt;/font&gt;</code></li>
+</ul>
+<ol>
+<li><font style="color:rgb(15, 17, 21);">启动后独立运行，与调用者无关。</font></li>
+<li><font style="color:rgb(15, 17, 21);">多次</font><font style="color:rgb(15, 17, 21);"> </font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;startService()&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);"> </font><font style="color:rgb(15, 17, 21);">不会重复</font><font style="color:rgb(15, 17, 21);"> </font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;onCreate()&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);">，但会多次调用</font><font style="color:rgb(15, 17, 21);"> </font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;onStartCommand()&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);">。</font></li>
+<li><font style="color:rgb(15, 17, 21);">适合：下载、上传、后台任务。</font></li>
+</ol>
+<p><strong><font style="color:rgb(15, 17, 21);">绑定式service：</font></strong></p>
+<p><code>&lt;font style=&quot;color:rgb(15, 17, 21);&quot;&gt;onCreate()&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);"> → </font><code>&lt;font style=&quot;color:rgb(15, 17, 21);&quot;&gt;onBind()&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);"> → （</font><code>&lt;font style=&quot;color:rgb(15, 17, 21);&quot;&gt;客户端通过 IBinder 通信）&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);">→ </font><code>&lt;font style=&quot;color:rgb(15, 17, 21);&quot;&gt;onUnbind()&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);"> → </font><code>&lt;font style=&quot;color:rgb(15, 17, 21);&quot;&gt;onDestroy()&lt;/font&gt;</code></p>
+<ul>
+<li><strong><font style="color:rgb(15, 17, 21);">绑定</font></strong><font style="color:rgb(15, 17, 21);">：</font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;bindService(intent, conn, flags)&lt;/font&gt;</code></li>
+<li><strong><font style="color:rgb(15, 17, 21);">解绑</font></strong><font style="color:rgb(15, 17, 21);">：</font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;unbindService(conn)&lt;/font&gt;</code></li>
+</ul>
+<ol>
+<li><font style="color:rgb(15, 17, 21);">与调用者生命周期绑定，调用者销毁时 Service 也可能销毁。</font></li>
+<li><font style="color:rgb(15, 17, 21);">通过</font><font style="color:rgb(15, 17, 21);"> </font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;IBinder&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);"> </font><font style="color:rgb(15, 17, 21);">接口通信，支持跨进程（AIDL）。</font></li>
+<li><font style="color:rgb(15, 17, 21);">适合：音乐播放器、需要交互的后台服务。</font></li>
+</ol>
+<h3 id="AIDL-与-Binder-通信："><a href="#AIDL-与-Binder-通信：" class="headerlink" title="AIDL 与 Binder 通信："></a>AIDL 与 Binder 通信：</h3><p><strong>这部分作为绑定式service的核心。首先看AIDL和Binder是什么？</strong></p>
+<ul>
+<li>AIDL是ndroid Interface Definition Language，用于跨进程通信（IPC)，绑定式 Service 返回 IBinder，客户端需要通过 AIDL 接口调用。</li>
+<li>Binder 机制是Service 跨进程通信的驱动依赖，其中IBinder、Parcel、transact() 是关键信息。</li>
+</ul>
+<figure class="highlight markdown"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">前台 Service：startForeground()。</span><br><span class="line">双进程守护：两个 Service 互相拉起（android:process=&quot;:remote&quot;）。</span><br><span class="line">JobScheduler / AlarmManager：定时唤醒。</span><br><span class="line">账号同步：AccountManager。</span><br><span class="line">系统广播：监听 BOOT<span class="emphasis">_COMPLETED 等。</span></span><br><span class="line"><span class="emphasis">1 像素 Activity：锁屏时启动透明 Activity。</span></span><br><span class="line"><span class="emphasis"></span></span><br><span class="line"><span class="emphasis">逆向的关注点：</span></span><br><span class="line"><span class="emphasis">搜 startForeground、bindService、AlarmManager</span></span><br><span class="line"><span class="emphasis">看 <span class="language-xml"><span class="tag">&lt;<span class="name">service</span>&gt;</span></span> 的 android:process 是否独立进程。</span></span><br><span class="line"><span class="emphasis">看是否监听了 BOOT_</span>COMPLETED 广播</span><br></pre></td></tr></table></figure>
+
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/63043502/1790931131400-3f1a8cfd-fffb-45cb-bd47-0d19c6813d78.png"></p>
+<h3 id="分析"><a href="#分析" class="headerlink" title="分析"></a>分析</h3><p>在AndroidManifest.xml 中用<service>包裹声明</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/63043502/1790931299574-7d0209be-c46f-4870-9f98-e84c4e4a0f31.png"></p>
+<p><strong>关键属性：</strong></p>
+<table>
+<thead>
+<tr>
+<th><font style="color:rgb(15, 17, 21);">属性</font></th>
+<th><font style="color:rgb(15, 17, 21);">含义</font></th>
+<th><font style="color:rgb(15, 17, 21);">逆向价值</font></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;android:name&lt;/font&gt;</code></td>
+<td><font style="color:rgb(15, 17, 21);">Service 类名</font></td>
+<td><font style="color:rgb(15, 17, 21);">定位代码</font></td>
+</tr>
+<tr>
+<td><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;android:exported&lt;/font&gt;</code></td>
+<td><font style="color:rgb(15, 17, 21);">是否允许外部应用调用</font></td>
+<td><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;true&lt;/font&gt;</code><br/><font style="color:rgb(15, 17, 21);"> </font><font style="color:rgb(15, 17, 21);">可能有漏洞</font></td>
+</tr>
+<tr>
+<td><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;android:process&lt;/font&gt;</code></td>
+<td><font style="color:rgb(15, 17, 21);">是否独立进程</font></td>
+<td><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;:remote&lt;/font&gt;</code><br/><font style="color:rgb(15, 17, 21);"> </font><font style="color:rgb(15, 17, 21);">表示独立进程</font></td>
+</tr>
+<tr>
+<td><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;android:permission&lt;/font&gt;</code></td>
+<td><font style="color:rgb(15, 17, 21);">调用权限</font></td>
+<td><font style="color:rgb(15, 17, 21);">看是否有保护</font></td>
+</tr>
+<tr>
+<td><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;android:foregroundServiceType&lt;/font&gt;</code></td>
+<td><font style="color:rgb(15, 17, 21);">前台类型</font></td>
+<td><font style="color:rgb(15, 17, 21);">看用途</font></td>
+</tr>
+<tr>
+<td><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;android:enabled&lt;/font&gt;</code></td>
+<td><font style="color:rgb(15, 17, 21);">是否启用</font></td>
+<td><font style="color:rgb(15, 17, 21);">可能被动态禁用</font></td>
+</tr>
+</tbody></table>
+<h2 id="BroadcastReceiver"><a href="#BroadcastReceiver" class="headerlink" title="BroadcastReceiver"></a>BroadcastReceiver</h2><p>BroadcastReceiver（广播接收器） 是 Android 四大组件里最“轻量”但也最“灵活”的一个，负责接收系统或应用（Intent 形式）发出的广播消息，实现跨组件、跨应用通信。在逆向中，广播是常见的触发点、漏洞入口和加固启动点。</p>
+<ul>
+<li><strong><font style="color:rgb(15, 17, 21);">特点</font></strong><font style="color:rgb(15, 17, 21);">：</font><ul>
+<li><font style="color:rgb(15, 17, 21);">没有界面，生命周期极短。</font></li>
+</ul>
+</li>
+</ul>
+<figure class="highlight markdown"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">onReceive(Context context, Intent intent)</span><br><span class="line"><span class="code">    ↓</span></span><br><span class="line"><span class="code">（执行完立即结束）</span></span><br><span class="line"><span class="code"></span></span><br><span class="line">只有 onReceive() 一个回调方法，超过 10 秒（前台）或 60 秒（后台）未执行完 → ANR。</span><br><span class="line">且不能做耗时操作，必须开子线程或 goAsync()</span><br><span class="line">goAsync() 用法：</span><br><span class="line">public void onReceive(Context context, Intent intent) &#123;</span><br><span class="line"><span class="code">    final PendingResult result = goAsync();</span></span><br><span class="line"><span class="code">    new Thread(() -&gt; &#123;</span></span><br><span class="line"><span class="code">        // 耗时操作</span></span><br><span class="line"><span class="code">        result.finish();</span></span><br><span class="line"><span class="code">    &#125;).start();</span></span><br><span class="line"><span class="code">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<pre><code>- &lt;font style=&quot;color:rgb(15, 17, 21);&quot;&gt;运行在主线程，&lt;/font&gt;`&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;onReceive()&lt;/font&gt;`&lt;font style=&quot;color:rgb(15, 17, 21);&quot;&gt; &lt;/font&gt;&lt;font style=&quot;color:rgb(15, 17, 21);&quot;&gt;不能做耗时操作（否则 ANR）。&lt;/font&gt;
+- &lt;font style=&quot;color:rgb(15, 17, 21);&quot;&gt;可静态注册（Manifest）或动态注册（代码）。&lt;/font&gt;
+</code></pre>
+<p><strong>BroadcastReceiver分为三种：</strong></p>
+<ul>
+<li>普通广播发送<font style="color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);">sendBroadcast(intent)</font>最常见的一种，所有接收者同时收到无序且无法拦截。</li>
+<li>有序广播发送<font style="color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);">sendOrderedBroadcast(intent, permission) </font>去按照优先级<font style="color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);">android:priority</font><font style="color:rgb(15, 17, 21);">依次接收，可 </font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;abortBroadcast()&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);"> 拦截，后续接收者收不到，可修改结果传给下一个。</font></li>
+<li><font style="color:rgb(15, 17, 21);">本地广播发送</font><font style="color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);">LocalBroadcastManager.getInstance(context).sendBroadcast(intent)</font><font style="color:rgb(15, 17, 21);">只在应用内传播，不跨进程，安全高效。</font></li>
+<li><font style="color:rgb(15, 17, 21);">粘性广播发送</font><font style="color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);">sendStickyBroadcast(intent)</font><font style="color:rgb(15, 17, 21);">广播发送后保留，后续注册的接收者也能收到。</font></li>
+</ul>
+<p>接下来我们来看<strong>注册方式</strong>：</p>
+<p>都是用<receiver>标签包裹声明</p>
+<p><strong>静态注册:</strong></p>
+<p><strong>通过Manifest 注册需要在AndroidManifest.xml 中声明：</strong></p>
+<ul>
+<li><font style="color:rgb(15, 17, 21);">App</font><font style="color:rgb(15, 17, 21);"> </font><strong><font style="color:rgb(15, 17, 21);">未启动</font></strong><font style="color:rgb(15, 17, 21);">也能接收广播（系统会拉起进程）。</font></li>
+<li><font style="color:rgb(15, 17, 21);">Android 8.0+ 对静态注册</font><strong><font style="color:rgb(15, 17, 21);">限制加强</font></strong><font style="color:rgb(15, 17, 21);">，大部分隐式广播不能静态注册。</font></li>
+<li><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;exported&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);">、</font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;permission&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);">、</font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;priority&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);">、</font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;intent-filter&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);">。</font></li>
+</ul>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/63043502/1790932902363-11f9aa87-bf4a-4873-854c-1470bd2deb09.png"></p>
+<p><strong>动态注册：</strong></p>
+<p><strong>在代码中注册比较灵活，但也跟随组件生命周期</strong><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;onDestroy()&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);"> 时要 </font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;unregisterReceiver()&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);">。</font></p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/63043502/1790933091411-adcd0e9e-1b8b-41fd-bb44-a4df6b79f1bb.png"></p>
+<p>在对广播组件分析时需要注意<code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;exported=&quot;true&quot;&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);"> 是否有权限能不能被外部触发。</font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;onReceive()&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);"> 未校验 Intent → 可伪造。</font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;priority&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);"> 高 + </font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;abortBroadcast&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);"> → 可能拦截短信。</font></p>
+<h3 id="Intent-与广播的关系"><a href="#Intent-与广播的关系" class="headerlink" title="Intent 与广播的关系"></a><font style="color:rgb(15, 17, 21);">Intent 与广播的关系</font></h3><ul>
+<li><font style="color:rgb(15, 17, 21);">广播通过</font><font style="color:rgb(15, 17, 21);"> </font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;Intent&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);"> </font><font style="color:rgb(15, 17, 21);">传递。</font></li>
+<li><code>**&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;action&lt;/font&gt;**</code><font style="color:rgb(15, 17, 21);">：广播的标识，如</font><font style="color:rgb(15, 17, 21);"> </font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;android.intent.action.BOOT_COMPLETED&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);">。</font></li>
+<li><code>**&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;category&lt;/font&gt;**</code><font style="color:rgb(15, 17, 21);">：分类，较少用。</font></li>
+<li><code>**&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;data&lt;/font&gt;**</code><font style="color:rgb(15, 17, 21);">：URI 数据。</font></li>
+<li><code>**&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;extras&lt;/font&gt;**</code><font style="color:rgb(15, 17, 21);">：附加数据（Bundle）。</font></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th><font style="color:rgb(15, 17, 21);">Action</font></th>
+<th><font style="color:rgb(15, 17, 21);">触发时机</font></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;android.intent.action.BOOT_COMPLETED&lt;/font&gt;</code></td>
+<td><font style="color:rgb(15, 17, 21);">开机完成</font></td>
+</tr>
+<tr>
+<td><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;android.net.conn.CONNECTIVITY_CHANGE&lt;/font&gt;</code></td>
+<td><font style="color:rgb(15, 17, 21);">网络变化</font></td>
+</tr>
+<tr>
+<td><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;android.intent.action.BATTERY_CHANGED&lt;/font&gt;</code></td>
+<td><font style="color:rgb(15, 17, 21);">电量变化</font></td>
+</tr>
+<tr>
+<td><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;android.intent.action.SCREEN_ON&lt;/font&gt;</code><br/><font style="color:rgb(15, 17, 21);"> </font><font style="color:rgb(15, 17, 21);">&#x2F;</font><font style="color:rgb(15, 17, 21);"> </font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;OFF&lt;/font&gt;</code></td>
+<td><font style="color:rgb(15, 17, 21);">屏幕开关</font></td>
+</tr>
+<tr>
+<td><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;android.intent.action.PACKAGE_ADDED&lt;/font&gt;</code></td>
+<td><font style="color:rgb(15, 17, 21);">安装应用</font></td>
+</tr>
+<tr>
+<td><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;android.provider.Telephony.SMS_RECEIVED&lt;/font&gt;</code></td>
+<td><font style="color:rgb(15, 17, 21);">收到短信</font></td>
+</tr>
+<tr>
+<td><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;android.intent.action.USER_PRESENT&lt;/font&gt;</code></td>
+<td><font style="color:rgb(15, 17, 21);">用户解锁</font></td>
+</tr>
+</tbody></table>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/63043502/1790934070541-054b8503-91ff-4645-b118-a9926f74f439.png"></p>
+<h2 id="ContentProvider"><a href="#ContentProvider" class="headerlink" title="ContentProvider"></a>ContentProvider</h2><p>ContentProvider（内容提供者） 是 Android 四大组件中最特殊、漏洞最多、逆向价值最高的一个。其实就是在提供后端的数据，因此需要极高的保密性，该组件负责在不同应用之间共享数据，<font style="color:rgb(15, 17, 21);">对外提供一套统一的接口（增删改查），底层基于 </font><strong><font style="color:rgb(15, 17, 21);">Binder</font></strong><font style="color:rgb(15, 17, 21);"> 跨进程通信。</font>在逆向中，ContentProvider 是数据泄露、路径穿越、SQL 注入、越权访问的重灾区。</p>
+<h3 id="URI"><a href="#URI" class="headerlink" title="URI"></a><font style="color:rgb(15, 17, 21);">URI</font></h3><p><strong><font style="color:rgb(15, 17, 21);">ContentProvider 通过 URI（Uniform Resource Identifier） 定位数据。</font></strong></p>
+<figure class="highlight markdown"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">content://com.example.provider/user/1</span><br><span class="line">   │              │         │    │</span><br><span class="line">   │              │         │    └── ID（可选）</span><br><span class="line">   │              │         └─────── 表名/路径</span><br><span class="line">   │              └───────────────── authorities（唯一标识）</span><br><span class="line">   └──────────────────────────────── scheme（固定为 content://）</span><br></pre></td></tr></table></figure>
+
+<p>常见的UPI有：</p>
+<figure class="highlight markdown"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">content://com.example.provider/user	查询 user 表全部</span><br><span class="line">content://com.example.provider/user/1	查询 user 表 ID=1</span><br><span class="line">content://media/external/images/media	系统媒体库图片</span><br><span class="line">content://com.android.contacts/contacts	系统联系人</span><br><span class="line">content://com.example.fileprovider/files/xxx	FileProvider 共享文件</span><br></pre></td></tr></table></figure>
+
+<h3 id="authorities"><a href="#authorities" class="headerlink" title="authorities"></a><font style="color:rgb(15, 17, 21);">authorities</font></h3><p><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;authorities&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);"> 是 ContentProvider 的</font><strong><font style="color:rgb(15, 17, 21);">唯一标识</font></strong><font style="color:rgb(15, 17, 21);">，全局唯一。逆向时，通过 </font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;authorities&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);"> 定位 Provider。格式通常为：</font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;包名.provider&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);"> 或 </font><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;包名.fileprovider&lt;/font&gt;</code><font style="color:rgb(15, 17, 21);">。</font></p>
+<h3 id="ContentProvider-的生命周期"><a href="#ContentProvider-的生命周期" class="headerlink" title="ContentProvider 的生命周期"></a><font style="color:rgb(15, 17, 21);">ContentProvider 的生命周期</font></h3><figure class="highlight markdown"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">onCreate() → （运行中，响应 query/insert/update/delete）</span><br><span class="line"><span class="code">    ↓</span></span><br><span class="line"><span class="code">（进程结束）→ onDestroy()（不常用）</span></span><br></pre></td></tr></table></figure>
+
+<p>onCreate()：在 Application 创建后、其他组件之前调用，只调用一次。运行期：响应外部请求。</p>
+<p>在<provider>标签中声明</p>
+<!-- 这是一张图片，ocr 内容为： -->
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/63043502/1790934485476-c14f9ff0-8042-4550-bd3e-0c56d5a506cb.png"></p>
+<p><strong>关键属性：</strong></p>
+<table>
+<thead>
+<tr>
+<th><font style="color:rgb(15, 17, 21);">属性</font></th>
+<th><font style="color:rgb(15, 17, 21);">含义</font></th>
+<th><font style="color:rgb(15, 17, 21);">逆向价值</font></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;android:name&lt;/font&gt;</code></td>
+<td><font style="color:rgb(15, 17, 21);">Provider 类名</font></td>
+<td><font style="color:rgb(15, 17, 21);">定位代码</font></td>
+</tr>
+<tr>
+<td><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;android:authorities&lt;/font&gt;</code></td>
+<td><font style="color:rgb(15, 17, 21);">URI 前缀，</font><strong><font style="color:rgb(15, 17, 21);">全局唯一</font></strong></td>
+<td><font style="color:rgb(15, 17, 21);">定位 Provider 的关键</font></td>
+</tr>
+<tr>
+<td><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;android:exported&lt;/font&gt;</code></td>
+<td><font style="color:rgb(15, 17, 21);">是否允许外部访问</font></td>
+<td><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;true&lt;/font&gt;</code><br/><font style="color:rgb(15, 17, 21);"> </font><font style="color:rgb(15, 17, 21);">可能有漏洞</font></td>
+</tr>
+<tr>
+<td><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;android:readPermission&lt;/font&gt;</code></td>
+<td><font style="color:rgb(15, 17, 21);">读权限</font></td>
+<td><font style="color:rgb(15, 17, 21);">看是否有保护</font></td>
+</tr>
+<tr>
+<td><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;android:writePermission&lt;/font&gt;</code></td>
+<td><font style="color:rgb(15, 17, 21);">写权限</font></td>
+<td><font style="color:rgb(15, 17, 21);">看是否有保护</font></td>
+</tr>
+<tr>
+<td><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;android:grantUriPermissions&lt;/font&gt;</code></td>
+<td><font style="color:rgb(15, 17, 21);">是否允许临时授权</font></td>
+<td><font style="color:rgb(15, 17, 21);">看 URI 权限</font></td>
+</tr>
+<tr>
+<td><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;android:multiprocess&lt;/font&gt;</code></td>
+<td><font style="color:rgb(15, 17, 21);">是否多进程</font></td>
+<td><font style="color:rgb(15, 17, 21);">影响通信</font></td>
+</tr>
+<tr>
+<td><code>&lt;font style=&quot;color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);&quot;&gt;android:enabled&lt;/font&gt;</code></td>
+<td><font style="color:rgb(15, 17, 21);">是否启用</font></td>
+<td><font style="color:rgb(15, 17, 21);">可能被动态禁用</font></td>
+</tr>
+</tbody></table>
+<p>ContentProvider 的安全漏洞有很多，涉及组件暴露，路径穿越，SQL注入，目录遍历，call()方法未校验，信息泄露等。因此目前猜想对APK的攻击和防御应该一大部分会是ContentProvider组件上的问题。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a target="_blank" rel="noopener" href="https://github.com/SAoIirse/SAoIirse.github.io">Saoirse</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://saoirse.github.io/2026/12/02/%E5%9B%9B%E5%A4%A7%E7%BB%84%E4%BB%B6/">https://saoirse.github.io/2026/12/02/四大组件/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://saoirse.github.io" target="_blank">Saoirse's Blog</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/Android/">Android</a></div><div class="post-share"><div class="social-share" data-image="/img/96_92.jpg" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/2026/12/02/APK%E6%96%87%E4%BB%B6%E6%9E%84%E6%88%90/" title="APK文件构成"><img class="cover" src="/img/81_92.jpg" onerror="onerror=null;src='/img/pageerror.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">APK文件构成</div></div><div class="info-2"><div class="info-item-1">本文示例以[NSSCTF 2022巅峰极客 CrackMe]为例。 1java -jar apktool.jar d app-release.apk -o test APK文件指Andeoid应用程序包，包含应用程序的所有文件。APK 文件包含了应用程序的所有文件，包括静态资源文件（assets）、库文件（lib）、签名文件（META-INF）、编译资源文件（res）、配置清单文件（AndroidManifest.xml）、核心代码文件（classes.dex）和资源映射文件（resources.arsc）等信息   静态资源文件–assets 文件夹文件包含jpg、png、gif等，还有可能存放js文件。   库文件–lib文件主要存放app运行所需要的so文件（动态链接库的二进制文件），为了适配不同的处理器版本和文件夹分类放置：armeabi、armeabi-v7a和x86文件夹，分别用来存储适配arm5架构、arm7架构、Intel32架构的CPU处理器版本的安卓系统。 共享库文件：.so文件，例如里libc.so,libm.so。是可供多个程序使用的库，存放在系统目录。 ...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/12/02/APK%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/" title="APK系统架构"><img class="cover" src="/img/96_92.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-02</div><div class="info-item-2">APK系统架构</div></div><div class="info-2"><div class="info-item-1">Android是一套分层协作的软件集合(堆栈)，底层依赖Linux内核，源代码开放，设计上适配多种硬件形态。问：为什么称Android是堆栈？答：软件堆栈是指按层次堆叠起来的一组软件组件，作为一个架构比喻【Linux 内核 → HAL → 原生库&#x2F;ART → Java 框架 → 应用】如下图，是一个静态的Android系统架构静态图；Linux Kernel在系统最底层作为平台基石，当然，由于在系统运行的过程中，模块之间也会进行繁杂的信息传递和交流。因此认为静态分层的架构划分图无法完全体现Android的整个系统内部架构，运行机理和模块之间的交流与配合。 系统启动ing.Android系统启动的过程中时由Boot Loader引导开机，然后依次进入Kernel -&gt; Native -&gt; Framework -&gt; App LinuxKernel：Linux 内核层Linux 内核是 Android 的底层基础，负责管理 CPU，内存，进程，设备驱动，网络和安全机制；为上层 Android 系统提供运行环境。  用户空间：普通 APP，Framework ...</div></div></div></a><a class="pagination-related" href="/2026/12/02/APK%E6%96%87%E4%BB%B6%E6%9E%84%E6%88%90/" title="APK文件构成"><img class="cover" src="/img/81_92.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-02</div><div class="info-item-2">APK文件构成</div></div><div class="info-2"><div class="info-item-1">本文示例以[NSSCTF 2022巅峰极客 CrackMe]为例。 1java -jar apktool.jar d app-release.apk -o test APK文件指Andeoid应用程序包，包含应用程序的所有文件。APK 文件包含了应用程序的所有文件，包括静态资源文件（assets）、库文件（lib）、签名文件（META-INF）、编译资源文件（res）、配置清单文件（AndroidManifest.xml）、核心代码文件（classes.dex）和资源映射文件（resources.arsc）等信息   静态资源文件–assets 文件夹文件包含jpg、png、gif等，还有可能存放js文件。   库文件–lib文件主要存放app运行所需要的so文件（动态链接库的二进制文件），为了适配不同的处理器版本和文件夹分类放置：armeabi、armeabi-v7a和x86文件夹，分别用来存储适配arm5架构、arm7架构、Intel32架构的CPU处理器版本的安卓系统。 共享库文件：.so文件，例如里libc.so,libm.so。是可供多个程序使用的库，存放在系统目录。 ...</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="utterances-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/tou.jpg" onerror="this.onerror=null;this.src='/img/flink.jpg'" alt="avatar"/></div><div class="author-info-name">Saoirse</div><div class="author-info-description">学点逆向，每天拆拆拆不停</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">33</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">5</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">7</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/SAoIirse"><i class="fab fa-github"></i><span>JMP WORD PTR [about me]</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">佛系更新Orz!</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Activity"><span class="toc-number">1.</span> <span class="toc-text">Activity</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Activity%E5%90%AF%E5%8A%A8%E5%8E%9F%E7%90%86%EF%BC%9A"><span class="toc-number">1.1.</span> <span class="toc-text">Activity启动原理：</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Activity%E5%90%AF%E5%8A%A8%E6%A8%A1%E5%BC%8F%E5%92%8C%E4%BB%BB%E5%8A%A1%E6%A0%88%EF%BC%9A"><span class="toc-number">1.2.</span> <span class="toc-text">Activity启动模式和任务栈：</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E6%9E%90%EF%BC%9A"><span class="toc-number">1.3.</span> <span class="toc-text">分析：</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Service"><span class="toc-number">2.</span> <span class="toc-text">Service</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#AIDL-%E4%B8%8E-Binder-%E9%80%9A%E4%BF%A1%EF%BC%9A"><span class="toc-number">2.1.</span> <span class="toc-text">AIDL 与 Binder 通信：</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E6%9E%90"><span class="toc-number">2.2.</span> <span class="toc-text">分析</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#BroadcastReceiver"><span class="toc-number">3.</span> <span class="toc-text">BroadcastReceiver</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Intent-%E4%B8%8E%E5%B9%BF%E6%92%AD%E7%9A%84%E5%85%B3%E7%B3%BB"><span class="toc-number">3.1.</span> <span class="toc-text">Intent 与广播的关系</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#ContentProvider"><span class="toc-number">4.</span> <span class="toc-text">ContentProvider</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#URI"><span class="toc-number">4.1.</span> <span class="toc-text">URI</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#authorities"><span class="toc-number">4.2.</span> <span class="toc-text">authorities</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#ContentProvider-%E7%9A%84%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"><span class="toc-number">4.3.</span> <span class="toc-text">ContentProvider 的生命周期</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2026/12/02/%E5%9B%9B%E5%A4%A7%E7%BB%84%E4%BB%B6/" title="四大组件"><img src="/img/96_92.jpg" onerror="this.onerror=null;this.src='/img/pageerror.jpg'" alt="四大组件"/></a><div class="content"><a class="title" href="/2026/12/02/%E5%9B%9B%E5%A4%A7%E7%BB%84%E4%BB%B6/" title="四大组件">四大组件</a><time datetime="2026-12-02T13:21:32.000Z" title="发表于 2026-12-02 21:21:32">2026-12-02</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/02/APK%E6%96%87%E4%BB%B6%E6%9E%84%E6%88%90/" title="APK文件构成"><img src="/img/81_92.jpg" onerror="this.onerror=null;this.src='/img/pageerror.jpg'" alt="APK文件构成"/></a><div class="content"><a class="title" href="/2026/12/02/APK%E6%96%87%E4%BB%B6%E6%9E%84%E6%88%90/" title="APK文件构成">APK文件构成</a><time datetime="2026-12-02T13:03:22.000Z" title="发表于 2026-12-02 21:03:22">2026-12-02</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/02/APK%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/" title="APK系统架构"><img src="/img/96_92.jpg" onerror="this.onerror=null;this.src='/img/pageerror.jpg'" alt="APK系统架构"/></a><div class="content"><a class="title" href="/2026/12/02/APK%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/" title="APK系统架构">APK系统架构</a><time datetime="2026-12-02T12:51:39.000Z" title="发表于 2026-12-02 20:51:39">2026-12-02</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/11/14/C/" title="C++"><img src="/img/20260826210057_23_221.jpg" onerror="this.onerror=null;this.src='/img/pageerror.jpg'" alt="C++"/></a><div class="content"><a class="title" href="/2026/11/14/C/" title="C++">C++</a><time datetime="2026-11-14T12:19:54.000Z" title="发表于 2026-11-14 20:19:54">2026-11-14</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/11/13/HOOK-1/" title="HOOK理论篇"><img src="/img/20260926174600_10_58.jpg" onerror="this.onerror=null;this.src='/img/pageerror.jpg'" alt="HOOK理论篇"/></a><div class="content"><a class="title" href="/2026/11/13/HOOK-1/" title="HOOK理论篇">HOOK理论篇</a><time datetime="2026-11-13T14:16:18.000Z" title="发表于 2026-11-13 22:16:18">2026-11-13</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url(/img/footer.jpg);"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2026 By Saoirse</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.5.4</a></span></div><div class="footer_custom_text">欢迎来到我的魔法世界^^</div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.5.4"></script><script src="/js/main.js?v=5.5.4"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+  const getUtterancesTheme = theme => theme === 'dark' ? 'photon-dark' : 'github-light'
+
+  const loadUtterances = (el = document, key) => {
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyUtterances = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+
+    const config = {
+      src: 'https://utteranc.es/client.js',
+      repo: 'SAoIirse/SAoIirse.github.io',
+      theme: getUtterancesTheme(document.documentElement.getAttribute('data-theme')),
+      crossorigin: 'anonymous',
+      async: true,
+      ...option,
+      'issue-term': isShuoshuo ? key : (option && option['issue-term']) || 'pathname'
+    }
+
+    const ele = document.createElement('script')
+    Object.entries(config).forEach(([key, value]) => ele.setAttribute(key, value))
+    el.querySelector('#utterances-wrap').appendChild(ele)
+  }
+
+  const changeUtterancesTheme = theme => {
+    const iframe = document.querySelector('#utterances-wrap iframe')
+    if (iframe) {
+      const message = {
+        type: 'set-theme',
+        theme: getUtterancesTheme(theme)
+      };
+      iframe.contentWindow.postMessage(message, 'https://utteranc.es')
+    }
+  }
+
+  btf.addGlobalFn('themeChange', changeUtterancesTheme, 'utterances')
+
+  if (isShuoshuo) {
+    'Utterances' === 'Utterances'
+      ? window.shuoshuoComment = { loadComment: loadUtterances }
+      : window.loadOtherComment = loadUtterances
+    return
+  }
+  
+  if ('Utterances' === 'Utterances' || !false) {
+    if (false) btf.loadComment(document.getElementById('utterances-wrap'), loadUtterances)
+    else loadUtterances()
+  } else {
+    window.loadOtherComment = loadUtterances
+  }
+})()</script></div><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/activate-power-mode.min.js"></script><script>POWERMODE.colorful = true;
+POWERMODE.shake = true;
+POWERMODE.mobile = true;
+document.body.addEventListener('input', POWERMODE);
+</script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
